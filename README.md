@@ -9,7 +9,7 @@ Menü mit Hauptebene und bis zu 10 Unterebenen. PHP + SQLite, keine weiteren Abh
 2. Im Ordner der Subdomain ausführen. Die vorhandene `.htaccess` mit dem Passwortschutz bleibt unberührt:
 
    ```bash
-   git init -b main && git remote add origin https://github.com/gitwyp/julianebebber.git && git pull --ff-only origin main
+   git init && git remote add origin https://github.com/gitwyp/julianebebber.git && git fetch origin main && git checkout -b main --track origin/main
    ```
 
 3. Die Subdomain öffnen. Falls etwas fehlt (z. B. Schreibrechte für `daten/`), steht es auf der Seite.
