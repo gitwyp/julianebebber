@@ -194,17 +194,16 @@ function uebersicht(p) {
   }
   const alle = p ? zaehleSeiten(p) : liste.reduce((n, k) => n + zaehleSeiten(k), 0);
   return el('div', { class: 'uebersicht' }, kopf, el('p', {}, seitenText(alle)),
-    el('div', { class: 'themen' }, ...liste.map(k => {
-      const unter = kinderVon(k.id);
-      const mehr = unter.length > 6 ? unter.length - 5 : 0;
-      return el('section', { class: 'thema' },
-        el('h2', {}, el('a', { href: `#/${k.id}` }, k.titel)),
-        unter.length || !k.datei ? el('p', {}, seitenText(zaehleSeiten(k))) : null,
-        unter.length ? el('ul', {},
-          ...(mehr ? unter.slice(0, 5) : unter).map(u => el('li', {}, el('a', { href: `#/${u.id}` }, u.titel))),
-          mehr ? el('li', {}, el('a', { href: `#/${k.id}` }, `${mehr} weitere anzeigen`)) : null) : null);
+    el('ul', { class: 'liste' }, ...liste.map(k => {
+      const ordner = kinderVon(k.id).length > 0 || !k.datei;
+      return el('li', {}, el('a', { href: `#/${k.id}` },
+        el('span', { class: 'titel' }, k.titel),
+        ordner ? el('span', { class: 'anzahl' }, seitenText(zaehleSeiten(k))) : null,
+        k.datei ? el('time', { datetime: new Date(k.stand * 1000).toISOString() }, datum(k.stand)) : null));
     })));
 }
+
+const datum = sekunden => new Date(sekunden * 1000).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
 
 let meldeUhr;
 function melde(text) {
@@ -248,6 +247,12 @@ async function sende(dialog, daten) {
     knopf.disabled = false;
     knopf.textContent = text;
   }
+}
+
+function setzeDatei(daten, datei) {
+  if (!datei) return;
+  daten.set('datei', datei);
+  daten.set('stand', Math.floor(datei.lastModified / 1000));
 }
 
 const dlgNeu = $('#dlg-neu');
@@ -320,7 +325,7 @@ formNeu.addEventListener('submit', async ev => {
   daten.set('aktion', mitDatei ? 'hochladen' : 'anlegen');
   daten.set('titel', formNeu.titel.value);
   daten.set('pfad', JSON.stringify(ortsnamen()));
-  if (mitDatei && formNeu.datei.files[0]) daten.set('datei', formNeu.datei.files[0]);
+  if (mitDatei) setzeDatei(daten, formNeu.datei.files[0]);
   let r;
   try {
     r = await sende(dlgNeu, daten);
@@ -374,7 +379,8 @@ formBearb.addEventListener('submit', async ev => {
   const daten = new FormData(formBearb);
   daten.set('aktion', 'bearbeiten');
   daten.set('id', aktuell.id);
-  if (!formBearb.datei.files[0]) daten.delete('datei');
+  daten.delete('datei');
+  setzeDatei(daten, formBearb.datei.files[0]);
   const r = await sende(dlgBearb, daten);
   if (!r) return;
   dlgBearb.close();

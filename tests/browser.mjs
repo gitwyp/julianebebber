@@ -35,6 +35,10 @@ try {
 
   await s.click('#pfad >> text=Biologie');
   await s.locator('.uebersicht h1', { hasText: 'Biologie' }).waitFor();
+  await s.click('.liste >> text=Grundlagen');
+  assert.match(await s.locator('.liste li', { hasText: 'Die Zelle' }).locator('time').innerText(), /^\d\d\.\d\d\.\d{4}, \d\d:\d\d$/);
+  await s.click('#pfad >> text=Biologie');
+  await s.locator('.uebersicht h1', { hasText: 'Biologie' }).waitFor();
   await s.click('#btn-loeschen');
   await s.click('#dlg-frage >> text=Abbrechen');
   assert.equal(await s.locator('#menue a').count(), 3, 'Abbrechen löscht nichts');

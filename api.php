@@ -22,7 +22,15 @@ function menue(): array
         'datei'     => $p['datei'] !== null,
         'original'  => $p['original'],
         'version'   => $p['datei'] === null ? null : substr($p['datei'], 0, 8),
+        'stand'     => $p['datei'] === null ? null : (int) $p['geaendert'],
     ], abfrage('SELECT * FROM punkte ORDER BY position, id')->fetchAll());
+}
+
+/** Änderungsdatum der HTML-Datei, wie es der Browser meldet; sonst der Zeitpunkt des Uploads. */
+function dateiStand(): int
+{
+    $stand = (int) ($_POST['stand'] ?? 0);
+    return $stand > 0 && $stand <= time() + 86400 ? $stand : time();
 }
 
 /** Legt Pfad und Menüpunkt an; mit Datei (Upload) oder ohne (leerer Menüpunkt). */
@@ -53,7 +61,7 @@ function anlegen(?array $neu, array &$alteDateien): int
     if ($da) {
         $alteDateien[] = $da['datei'];
     }
-    abfrage('UPDATE punkte SET datei = ?, original = ?, geaendert = ? WHERE id = ?', [$neu[0], $neu[1], time(), $id]);
+    abfrage('UPDATE punkte SET datei = ?, original = ?, geaendert = ? WHERE id = ?', [$neu[0], $neu[1], dateiStand(), $id]);
     return $id;
 }
 
@@ -88,7 +96,7 @@ function bearbeiten(?array $neu, array &$alteDateien): int
     }
     if ($neu !== null) {
         $alteDateien[] = $alt['datei'];
-        abfrage('UPDATE punkte SET datei = ?, original = ?, geaendert = ? WHERE id = ?', [$neu[0], $neu[1], time(), $id]);
+        abfrage('UPDATE punkte SET datei = ?, original = ?, geaendert = ? WHERE id = ?', [$neu[0], $neu[1], dateiStand(), $id]);
     }
     return $id;
 }

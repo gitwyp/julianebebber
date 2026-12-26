@@ -42,6 +42,16 @@ const tests = {
     assert.equal(e.punkte.length, 4);
     assert.match(await (await seite(e.id)).text(), /Neu äöü/);
   },
+  async 'Datum der HTML-Datei wird gemerkt und übersteht Umbenennen'() {
+    const stand = r => r.punkte.find(p => p.id === r.id).stand;
+    let r = await hoch(['Datum'], 'Alt', html('Alt'), { stand: '1700000000' });
+    assert.equal(stand(r), 1700000000);
+    r = await post({ aktion: 'bearbeiten', id: r.id, titel: 'Älter', eltern: r.punkte.find(p => p.titel === 'Datum').id });
+    assert.equal(stand(r), 1700000000);
+    const ohne = await hoch(['Datum'], 'Ohne');
+    assert.ok(Math.abs(stand(ohne) - Date.now() / 1000) < 60);
+    await post({ aktion: 'loeschen', id: ohne.punkte.find(p => p.titel === 'Datum').id });
+  },
   async 'Hauptmenü plus 10 Unterebenen, nicht mehr'() {
     const stufen = Array.from({ length: 10 }, (_, i) => `E${i}`);
     assert.equal((await hoch(stufen, 'Ganz unten')).status, 200);
