@@ -18,9 +18,9 @@ try {
   await s.click('#btn-hochladen');
   await s.setInputFiles('#dlg-neu [name=datei]', datei('Version 1'));
   await s.waitForFunction(() => document.querySelector('#dlg-neu [name=titel]').value === 'Zellen');
-  await s.getByLabel('Hauptmenü', { exact: true }).fill('Biologie');
+  await s.locator('#ebenen input').nth(0).fill('Biologie');
   await s.click('#btn-ebene');
-  await s.getByLabel('1. Unterebene').fill('Grundlagen');
+  await s.locator('#ebenen input').nth(1).fill('Grundlagen');
   assert.equal(await s.textContent('#vorschau'), 'Im Menü: Biologie › Grundlagen › Zellen');
   await s.click('#dlg-neu [type=submit]');
   await s.frameLocator('#buehne iframe').getByText('läuft').waitFor();
