@@ -1,0 +1,7 @@
+# Inhalte bleiben auf dem Webspace und kommen nie ins Repository
+/daten/*
+!/daten/.htaccess
+# Passwortschutz der Subdomain
+/.htaccess
+.htpasswd
+node_modules/

@@ -1,0 +1,33 @@
+name: Test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Portal mit Apache starten
+        run: |
+          sudo chown -R 33:33 daten
+          docker run -d --name portal -p 8080:80 -v "$PWD:/var/www/html" php:${{ matrix.php }}-apache
+          docker exec portal cp /usr/local/etc/php/php.ini-production /usr/local/etc/php/php.ini
+          docker restart portal
+          for f in *.php; do docker exec portal php -l "/var/www/html/$f"; done
+          curl -s --retry 20 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:8080/
+      - name: Server-Test
+        run: node tests/api.mjs
+      - name: Browser-Test
+        run: |
+          npm install --no-save --no-package-lock playwright-core@1
+          node tests/browser.mjs
+      - name: Server-Protokoll
+        if: failure()
+        run: docker logs portal
