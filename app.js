@@ -196,10 +196,13 @@ function uebersicht(p) {
   return el('div', { class: 'uebersicht' }, kopf, el('p', {}, seitenText(alle)),
     el('ul', { class: 'liste' }, ...liste.map(k => {
       const ordner = kinderVon(k.id).length > 0 || !k.datei;
+      const weg = el('button', {
+        type: 'button', class: 'symbol gefahr', title: 'Löschen', 'aria-label': `„${k.titel}“ löschen`, onclick: () => loeschen(k),
+      }, $('#btn-loeschen svg').cloneNode(true));
       return el('li', {}, el('a', { href: `#/${k.id}` },
         el('span', { class: 'titel' }, k.titel),
         ordner ? el('span', { class: 'anzahl' }, seitenText(zaehleSeiten(k))) : null,
-        k.datei ? el('time', { datetime: new Date(k.stand * 1000).toISOString() }, datum(k.stand)) : null));
+        k.datei ? el('time', { datetime: new Date(k.stand * 1000).toISOString() }, datum(k.stand)) : null), weg);
     })));
 }
 
@@ -388,8 +391,7 @@ formBearb.addEventListener('submit', async ev => {
   melde('Änderungen gespeichert.');
 });
 
-async function loeschen() {
-  const p = aktuell;
+async function loeschen(p) {
   const seiten = zaehleSeiten(p);
   const unter = kinderVon(p.id).length > 0;
   const text = unter
@@ -402,7 +404,7 @@ async function loeschen() {
   daten.set('id', p.id);
   try {
     await api(daten);
-    geheZu(p.eltern);
+    geheZu(p.id === aktuell?.id ? p.eltern : aktuell?.id);   // aus der Liste gelöscht: dort bleiben
     melde(`„${p.titel}“ wurde gelöscht.`);
   } catch (e) {
     melde(e.message);
@@ -414,7 +416,7 @@ async function loeschen() {
 $('#btn-hochladen').addEventListener('click', () => oeffneNeu(true));
 $('#btn-anlegen').addEventListener('click', () => oeffneNeu(false));
 $('#btn-bearbeiten').addEventListener('click', oeffneBearbeiten);
-$('#btn-loeschen').addEventListener('click', loeschen);
+$('#btn-loeschen').addEventListener('click', () => loeschen(aktuell));
 $('#btn-vollbild').addEventListener('click', () => $('#buehne iframe')?.requestFullscreen?.());
 $('#btn-menue').addEventListener('click', () => leiste(!leisteOffen()));
 $('#schleier').addEventListener('click', () => leiste(false));

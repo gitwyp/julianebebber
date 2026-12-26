@@ -102,8 +102,11 @@ main { display: flex; flex-direction: column; min-width: 0; height: 100dvh; }
 .uebersicht > p { color: var(--leise); margin: 6px 0 28px; max-width: 60ch; }
 .liste { list-style: none; margin: 0; padding: 0; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 10px; overflow: hidden; }
 .liste li + li { border-top: 1px solid var(--linie); }
-.liste a { display: flex; align-items: baseline; gap: 4px 24px; padding: 13px 20px; color: var(--text); text-decoration: none; }
-.liste a:hover { background: #e9f1f3; }
+.liste li { display: flex; align-items: center; }
+.liste li:hover { background: #e9f1f3; }
+.liste .symbol { flex: none; margin-right: 10px; padding: 10px; }
+.liste .symbol:hover { background: #fbe4e2; }
+.liste a { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 4px 24px; padding: 13px 10px 13px 20px; color: var(--text); text-decoration: none; }
 .liste a:focus-visible { outline-offset: -3px; }
 .liste .titel { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .liste .anzahl, .liste time { flex: none; font-size: .9rem; color: var(--leise); font-variant-numeric: tabular-nums; }
@@ -154,7 +157,7 @@ legend { font-weight: 600; padding: 0; }
   #pfad a { display: none; }
   .uebersicht { padding: 26px 16px 48px; }
   .ebene { grid-template-columns: 1fr; gap: 2px; }
-  .liste a { flex-wrap: wrap; padding: 12px 16px; }
+  .liste a { flex-wrap: wrap; padding: 12px 4px 12px 16px; }
   .liste .titel { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
