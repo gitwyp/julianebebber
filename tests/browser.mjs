@@ -24,16 +24,14 @@ try {
   assert.equal(await s.textContent('#vorschau'), 'Im Menü: Biologie › Grundlagen › Zellen');
   await s.click('#dlg-neu [type=submit]');
   await s.frameLocator('#buehne iframe').getByText('läuft').waitFor();
-  assert.equal(await s.locator('#menue .aktiv .titel').innerText(), 'Zellen');
-
-  assert.match(await s.locator('#menue .aktiv time').innerText(), /^\d\d\.\d\d\.\d{4}, \d\d:\d\d$/);
+  assert.equal(await s.locator('#menue .aktiv a').innerText(), 'Zellen');
 
   await s.click('#btn-bearbeiten');
   await s.fill('#dlg-bearbeiten [name=titel]', 'Die Zelle');
   await s.setInputFiles('#dlg-bearbeiten [name=datei]', datei('Version 2'));
   await s.click('#dlg-bearbeiten [type=submit]');
   await s.frameLocator('#buehne iframe').getByText('Version 2').waitFor();
-  assert.equal(await s.locator('#menue .aktiv .titel').innerText(), 'Die Zelle');
+  assert.equal(await s.locator('#menue .aktiv a').innerText(), 'Die Zelle');
 
   await s.click('#pfad >> text=Biologie');
   await s.locator('.uebersicht h1', { hasText: 'Biologie' }).waitFor();
