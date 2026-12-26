@@ -72,7 +72,8 @@ const PFEIL = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 1.5 8.5 6
 function zeile(p, klappe, zusatz = null) {
   const da = p === aktuell;
   return el('div', { class: da ? 'zeile aktiv' : 'zeile' }, klappe,
-    el('a', { href: `#/${p.id}`, 'aria-current': da ? 'page' : null, onclick: () => klickImMenue(p) }, p.titel, zusatz));
+    el('a', { href: `#/${p.id}`, 'aria-current': da ? 'page' : null, onclick: () => klickImMenue(p) },
+      el('span', { class: 'titel' }, p.titel), zusatz, p.datei ? zeit(p) : null));
 }
 
 // Klick auf den bereits geöffneten Punkt klappt ihn auf oder zu.
@@ -202,11 +203,15 @@ function uebersicht(p) {
       return el('li', {}, el('a', { href: `#/${k.id}` },
         el('span', { class: 'titel' }, k.titel),
         ordner ? el('span', { class: 'anzahl' }, seitenText(zaehleSeiten(k))) : null,
-        k.datei ? el('time', { datetime: new Date(k.stand * 1000).toISOString() }, datum(k.stand)) : null), weg);
+        k.datei ? zeit(k) : null), weg);
     })));
 }
 
-const datum = sekunden => new Date(sekunden * 1000).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+/** Datum und Uhrzeit der HTML-Datei. */
+function zeit(p) {
+  const d = new Date(p.stand * 1000);
+  return el('time', { datetime: d.toISOString() }, d.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }));
+}
 
 let meldeUhr;
 function melde(text) {
